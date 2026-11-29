@@ -14,7 +14,6 @@ use AIArmada\Jnt\Features\Orders\Api\UpdateTrackingSnapshot;
 use AIArmada\Jnt\Features\Orders\Api\WebhookOrder;
 use AIArmada\Jnt\Features\Tracking\Models\JntWebhookLog;
 use AIArmada\Jnt\Features\Tracking\Persistence\TrackingEventWriter;
-use AIArmada\Jnt\Features\Tracking\Persistence\WebhookLogWriter;
 use AIArmada\Jnt\Features\Tracking\Support\JntStatusMapper;
 use AIArmada\Jnt\Support\TrackingEventHash;
 use AIArmada\Jnt\Support\TrackingScanTime;
@@ -38,25 +37,22 @@ final class ProcessTrackingWebhook
      * @param  array<string, mixed>  $payload
      * @param  array<string, mixed>|null  $biz
      * @param  array<string, mixed>  $sanitizedPayload
+     * @return array<string, mixed> Outcome metadata persisted by the shared claim.
      */
-    public function execute(string $eventType, array $payload, ?array $biz, array $sanitizedPayload): void
+    public function execute(string $eventType, array $payload, ?array $biz, array $sanitizedPayload): array
     {
         if ($biz === null) {
-            $this->markWebhookLogAsFailed('Missing or invalid bizContent.');
-
             Log::channel(config('jnt.logging.channel', 'stack'))
                 ->warning('J&T webhook missing or invalid bizContent', [
                     'webhook_call_id' => $this->webhookCall->id,
                 ]);
 
-            return;
+            return $this->failureMetadata('Missing or invalid bizContent.');
         }
 
         $billcode = $biz['billCode'] ?? null;
 
         if (! is_string($billcode) || mb_trim($billcode) === '') {
-            $this->markWebhookLogAsFailed('Missing billcode.');
-
             $context = ['webhook_call_id' => $this->webhookCall->id];
 
             $context += (bool) config('jnt.webhooks.log_payloads', false)
@@ -66,18 +62,16 @@ final class ProcessTrackingWebhook
             Log::channel(config('jnt.logging.channel', 'stack'))
                 ->warning('J&T webhook missing billcode', $context);
 
-            return;
+            return $this->failureMetadata('Missing billcode.');
         }
 
         try {
             $shipment = app(ReadWebhookOrder::class)->findByTrackingNumber($billcode);
         } catch (DomainException $exception) {
-            $this->markWebhookLogAsFailed($exception->getMessage());
-
-            return;
+            return $this->failureMetadata($exception->getMessage());
         }
 
-        if (! $shipment) {
+        if ($shipment === null) {
             Log::channel(config('jnt.logging.channel', 'stack'))
                 ->info('J&T webhook for unknown shipment', [
                     'billcode' => $billcode,
@@ -87,23 +81,18 @@ final class ProcessTrackingWebhook
             $trackingData = $this->trackingDataForEvent($billcode, $biz);
 
             if ($trackingData === null) {
-                $this->markWebhookLogAsFailed('Tracking details could not be normalized for dispatch.');
-
-                return;
+                return $this->failureMetadata('Tracking details could not be normalized for dispatch.');
             }
 
             $this->dispatchTrackingEvent($trackingData);
-            $this->syncWebhookLogMetadata(null, $billcode, $biz);
 
-            return;
+            return $this->successMetadata(null, $billcode, $biz);
         }
 
         $reference = $this->extractOrderReference($biz);
 
         if ($reference !== null && $reference !== $shipment->orderReference) {
-            $this->markWebhookLogAsFailed('Tracking number and order reference do not match.');
-
-            return;
+            return $this->failureMetadata('Tracking number and order reference do not match.');
         }
 
         try {
@@ -112,32 +101,27 @@ final class ProcessTrackingWebhook
                 $shipment->ownerId,
             );
         } catch (InvalidArgumentException | ModelNotFoundException) {
-            $this->markWebhookLogAsFailed('The shipment owner cannot be resolved.');
-
-            return;
+            return $this->failureMetadata('The shipment owner cannot be resolved.');
         }
 
-        OwnerContext::withOwner($owner, function () use ($shipment, $billcode, $eventType, $biz): void {
+        return OwnerContext::withOwner($owner, function () use ($shipment, $billcode, $eventType, $biz): array {
             $latestDetail = $this->latestTrackingDetail($biz);
             $newStatus = $this->resolveStatus($eventType, $latestDetail);
             $trackingData = $this->trackingDataForEvent($billcode, $biz);
 
             if ($trackingData === null) {
-                $this->markWebhookLogAsFailed('Tracking details could not be normalized for dispatch.');
-
-                return;
+                return $this->failureMetadata('Tracking details could not be normalized for dispatch.');
             }
 
             try {
                 $this->syncShipmentTrackingFromWebhook($shipment, $billcode, $biz, $newStatus);
             } catch (DomainException $exception) {
-                $this->markWebhookLogAsFailed($exception->getMessage());
-
-                return;
+                return $this->failureMetadata($exception->getMessage());
             }
 
             $this->dispatchTrackingEvent($trackingData);
-            $this->syncWebhookLogMetadata($shipment, $billcode, $biz);
+
+            return $this->successMetadata($shipment, $billcode, $biz);
         });
     }
 
@@ -251,8 +235,9 @@ final class ProcessTrackingWebhook
 
     /**
      * @param  array<string, mixed>  $biz
+     * @return array<string, mixed>
      */
-    private function syncWebhookLogMetadata(?WebhookOrder $shipment, string $billcode, array $biz): void
+    private function successMetadata(?WebhookOrder $shipment, string $billcode, array $biz): array
     {
         $attributes = [
             'tracking_number' => $billcode,
@@ -261,7 +246,6 @@ final class ProcessTrackingWebhook
             'digest' => $this->extractDigest(),
             'processing_status' => JntWebhookLog::STATUS_PROCESSED,
             'processing_error' => null,
-            'processed_at' => CarbonImmutable::now(),
         ];
 
         if ($shipment !== null) {
@@ -269,17 +253,17 @@ final class ProcessTrackingWebhook
             $attributes['owner_id'] = $shipment->ownerId;
         }
 
-        app(WebhookLogWriter::class)->update($this->webhookCall->getKey(), $attributes);
+        return $attributes;
     }
 
-    private function markWebhookLogAsFailed(string $error): void
+    /** @return array<string, mixed> */
+    private function failureMetadata(string $error): array
     {
-        app(WebhookLogWriter::class)->update($this->webhookCall->getKey(), [
+        return [
             'digest' => $this->extractDigest(),
             'processing_status' => JntWebhookLog::STATUS_FAILED,
             'processing_error' => $error,
-            'processed_at' => CarbonImmutable::now(),
-        ]);
+        ];
     }
 
     /**
