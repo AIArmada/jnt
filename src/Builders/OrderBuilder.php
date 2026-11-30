@@ -215,10 +215,10 @@ class OrderBuilder
             'serviceType' => $serviceTypeValue,
             'payType' => $paymentTypeValue,
             'expressType' => $expressTypeValue,
-            'sender' => $this->sender->toApiArray(),
-            'receiver' => $this->receiver->toApiArray(),
+            'sender' => ($this->sender ?? throw JntValidationException::fieldValidationFailed('sender', 'Sender is required.'))->toApiArray(),
+            'receiver' => ($this->receiver ?? throw JntValidationException::fieldValidationFailed('receiver', 'Receiver is required.'))->toApiArray(),
             'items' => array_map(fn (ItemData $item): array => $item->toApiArray(), $this->items),
-            'packageInfo' => $this->packageInfo->toApiArray(),
+            'packageInfo' => ($this->packageInfo ?? throw JntValidationException::fieldValidationFailed('package_info', 'Package info is required.'))->toApiArray(),
         ];
 
         if ($this->returnAddress instanceof AddressData) {

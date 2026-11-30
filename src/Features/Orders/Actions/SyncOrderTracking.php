@@ -59,7 +59,7 @@ class SyncOrderTracking
             $trackingData = $this->expressService->trackParcel(trackingNumber: $trackingNumber);
 
             return DB::transaction(function () use ($order, $trackingNumber, $trackingData): JntOrder {
-                $locked = JntOrder::query()->withoutOwnerScope()->lockForUpdate()->findOrFail($order->getKey());
+                $locked = JntOrder::query()->withoutOwnerScope()->lockForUpdate()->whereKey($order->getKey())->firstOrFail();
 
                 if ($locked->owner_type !== $order->owner_type || $locked->owner_id !== $order->owner_id || $locked->tracking_number !== $trackingNumber) {
                     throw new AuthorizationException('The tracked order changed during synchronization.');

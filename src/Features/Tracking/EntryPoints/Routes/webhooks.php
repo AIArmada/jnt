@@ -21,6 +21,6 @@ if ((bool) config('jnt.webhooks.enabled', true)) {
         config('jnt.webhooks.route', 'webhooks/jnt/status'),
         [WebhookController::class, 'handle']
     )
-        ->middleware(config('jnt.webhooks.middleware', ['api']))
-        ->name('jnt.webhooks.status');
+        ->name('jnt.webhooks.status')
+        ->middleware(config('jnt.webhooks.middleware', ['api']));
 }

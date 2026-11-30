@@ -464,7 +464,7 @@ class JntExpressService
         }
 
         // Execute tracking requests in bounded parallel chunks
-        /** @var list<array{success: bool, data?: TrackingData, error?: string, identifier: string, type: string}> $results */
+        /** @var list<(array{success: true, data: TrackingData, identifier: string, type: string}|array{success: false, error: string, identifier: string, type: string})> $results */
         $results = $this->runTasksInChunks($tasks, $inOwnerContext);
 
         // Process results
@@ -581,7 +581,7 @@ class JntExpressService
         }
 
         // Execute print requests in bounded parallel chunks
-        /** @var list<array{success: bool, orderId: string, data?: array<string, mixed>, error?: string}> $results */
+        /** @var list<(array{success: true, orderId: string, data: array<string, mixed>}|array{success: false, orderId: string, error: string})> $results */
         $results = $this->runTasksInChunks($tasks, $inOwnerContext);
 
         $successful = [];
@@ -685,7 +685,7 @@ class JntExpressService
      * This static method is called in child processes during concurrent execution.
      * It resolves a fresh JntExpressService instance to ensure proper initialization.
      *
-     * @return array{success: bool, data?: TrackingData, error?: string, identifier: string, type: string}
+     * @return (array{success: true, data: TrackingData, identifier: string, type: string}|array{success: false, error: string, identifier: string, type: string})
      */
     private static function executeTrackingTask(?string $orderId, ?string $trackingNumber, ?self $service = null): array
     {
@@ -717,7 +717,7 @@ class JntExpressService
     /**
      * Execute a single print task in a child process.
      *
-     * @return array{success: bool, orderId: string, data?: array<string, mixed>, error?: string}
+     * @return (array{success: true, orderId: string, data: array<string, mixed>}|array{success: false, orderId: string, error: string})
      */
     private static function executePrintTask(string $orderId, ?string $templateName, ?self $service = null): array
     {

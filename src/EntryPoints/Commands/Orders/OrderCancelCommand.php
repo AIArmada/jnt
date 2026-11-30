@@ -32,6 +32,12 @@ class OrderCancelCommand extends JntCommand
                 $reasonInput = $this->choice('Select cancellation reason', $reasons);
             }
 
+            if (! is_string($reasonInput) || $reasonInput === '') {
+                $this->error('A valid cancellation reason is required.');
+
+                return self::INVALID;
+            }
+
             $reason = CancellationReason::tryFrom($reasonInput) ?? $reasonInput;
 
             if (! $this->confirm(sprintf('Cancel order %s?', $orderId), true)) {

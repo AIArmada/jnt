@@ -216,7 +216,7 @@ class JntServiceProvider extends PackageServiceProvider
         // workers and per-owner credential switching never reuse stale config.
         $this->app->bind(CarrierTransportFactory::class, HttpCarrierTransportFactory::class);
         $this->app->bind(JntExpressService::class, function (Application $app): JntExpressService {
-            $config = $app['config']['jnt'];
+            $config = $app->make('config')->get('jnt');
 
             return new JntExpressService(
                 transportFactory: $app->make(CarrierTransportFactory::class),
@@ -232,7 +232,7 @@ class JntServiceProvider extends PackageServiceProvider
 
         // Register webhook service
         $this->app->bind(WebhookService::class, fn (Application $app): WebhookService => new WebhookService(
-            privateKey: $app['config']['jnt']['private_key'] ?? null,
+            privateKey: $app->make('config')->get('jnt.private_key'),
         ));
 
         // Register status mapper service

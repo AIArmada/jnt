@@ -117,7 +117,7 @@ class WebhookService
         return new WebhookData(
             billCode: $bizContent['billCode'],
             txlogisticId: $bizContent['txlogisticId'] ?? null,
-            details: $details,
+            details: array_values($details),
         );
     }
 
