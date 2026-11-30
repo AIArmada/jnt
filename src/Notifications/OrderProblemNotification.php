@@ -27,7 +27,9 @@ final class OrderProblemNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return method_exists($notifiable, 'notifications')
+            ? ['mail', 'database']
+            : ['mail'];
     }
 
     /**

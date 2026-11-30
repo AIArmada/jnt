@@ -51,7 +51,7 @@ return new class extends Migration
             $table->string('cancellation_reason', 255)->nullable();
             $table->string('last_status_code', 32)->nullable()->index();
             $table->string('last_status', 128)->nullable();
-            $table->timestampTz('problem_at')->nullable();
+            $table->timestampTz('problem_at')->nullable()->index();
             $table->timestampTz('exception_at')->nullable();
             $table->timestampTz('returned_at')->nullable();
             $table->timestampTz('resolved_at')->nullable();
@@ -69,6 +69,7 @@ return new class extends Migration
 
             $table->index(['status', 'customer_code'], 'jnt_orders_customer_status_idx');
             $table->index(['status', 'created_at'], 'jnt_orders_status_date_idx');
+            $table->index(['delivered_at', 'last_tracked_at'], 'jnt_orders_delivered_tracking_idx');
 
             if ($usePostgresGin) {
                 $table->index('sender', 'jnt_orders_sender_gin_index', 'gin');

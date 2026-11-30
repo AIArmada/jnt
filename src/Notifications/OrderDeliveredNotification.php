@@ -24,7 +24,9 @@ final class OrderDeliveredNotification extends Notification implements ShouldQue
      */
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return method_exists($notifiable, 'notifications')
+            ? ['mail', 'database']
+            : ['mail'];
     }
 
     /**

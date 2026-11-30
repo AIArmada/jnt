@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace AIArmada\Jnt\Notifications;
 
+use Illuminate\Notifications\RoutesNotifications;
+
 /**
  * Mail recipient resolved from an order metadata email address.
  *
@@ -12,6 +14,8 @@ namespace AIArmada\Jnt\Notifications;
  */
 final class ShipmentEmailRecipient
 {
+    use RoutesNotifications;
+
     public function __construct(public readonly string $email) {}
 
     public function getKey(): string
@@ -19,11 +23,8 @@ final class ShipmentEmailRecipient
         return $this->email;
     }
 
-    /**
-     * @return array{mail: string}
-     */
-    public function routeNotificationForMail(): array
+    public function routeNotificationForMail(): string
     {
-        return ['mail' => $this->email];
+        return $this->email;
     }
 }
