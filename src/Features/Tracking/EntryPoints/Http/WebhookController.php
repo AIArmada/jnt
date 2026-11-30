@@ -70,7 +70,7 @@ class WebhookController
                         'billCode' => $webhookData->billCode,
                         'txlogisticId' => $webhookData->txlogisticId,
                         'detailsCount' => count($webhookData->details),
-                        'latestStatus' => $webhookData->getLatestDetail()?->scanType ?? 'unknown',
+                        'latestStatus' => $webhookData->getLatestDetail()->scanType ?? 'unknown',
                     ]);
                 } catch (Throwable $e) {
                     Log::warning('J&T webhook logging skipped (invalid payload)', [

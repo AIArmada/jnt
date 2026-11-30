@@ -241,7 +241,7 @@ final class ProcessTrackingWebhook
     {
         $attributes = [
             'tracking_number' => $billcode,
-            'order_reference' => $shipment?->orderReference ?? $this->extractOrderReference($biz),
+            'order_reference' => $shipment->orderReference ?? $this->extractOrderReference($biz),
             'order_id' => $shipment?->id,
             'digest' => $this->extractDigest(),
             'processing_status' => JntWebhookLog::STATUS_PROCESSED,

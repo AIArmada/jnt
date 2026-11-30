@@ -26,12 +26,12 @@ final readonly class JntStatsAggregator implements DashboardStats
             ->first();
 
         return [
-            'total' => (int) ($row?->total ?? 0),
-            'delivered' => (int) ($row?->delivered ?? 0),
-            'in_transit' => (int) ($row?->in_transit ?? 0),
-            'problems' => (int) ($row?->problems ?? 0),
-            'pending' => (int) ($row?->pending ?? 0),
-            'returns' => (int) ($row?->returns ?? 0),
+            'total' => (int) ($row->total ?? 0),
+            'delivered' => (int) ($row->delivered ?? 0),
+            'in_transit' => (int) ($row->in_transit ?? 0),
+            'problems' => (int) ($row->problems ?? 0),
+            'pending' => (int) ($row->pending ?? 0),
+            'returns' => (int) ($row->returns ?? 0),
         ];
     }
 }

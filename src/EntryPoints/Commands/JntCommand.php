@@ -63,6 +63,7 @@ abstract class JntCommand extends Command
         $this->line(str_repeat('─', mb_strlen($heading)));
     }
 
+    /** @param array<array-key, mixed> $rows */
     protected function resultTable(array $rows): void
     {
         $this->table(

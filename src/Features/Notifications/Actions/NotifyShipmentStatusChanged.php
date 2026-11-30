@@ -172,7 +172,7 @@ final class NotifyShipmentStatusChanged
     /**
      * Get estimated delivery date for the order.
      */
-    private function getEstimatedDelivery(): ?string
+    private function getEstimatedDelivery(): string
     {
         // Calculate from default days since JntOrder doesn't have estimated_delivery_at
         $days = config('jnt.shipping.default_estimated_days', 3);
