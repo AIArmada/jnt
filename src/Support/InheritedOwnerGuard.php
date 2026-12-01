@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Jnt\Support;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use InvalidArgumentException;
 
 /**
@@ -20,7 +21,7 @@ final class InheritedOwnerGuard
 {
     public static function assertMatchesContext(?string $ownerType, string | int | null $ownerId, string $model): void
     {
-        if (! (bool) config('jnt.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
             return;
         }
 

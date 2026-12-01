@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Jnt\Services;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Jnt\Builders\OrderBuilder;
 use AIArmada\Jnt\Contracts\CarrierTransport;
 use AIArmada\Jnt\Contracts\CarrierTransportFactory;
@@ -650,7 +651,7 @@ class JntExpressService
 
     private function requiresLocalBatchExecution(): bool
     {
-        return (bool) config('jnt.owner.enabled', false) || OwnerContext::resolve() !== null;
+        return OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled || OwnerContext::resolve() !== null;
     }
 
     /**

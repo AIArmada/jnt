@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Jnt\Features\Orders\Queries;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Jnt\Features\Orders\Api\ReadTrackingOrderOwner;
 use AIArmada\Jnt\Features\Orders\Api\TrackingOrderOwner;
@@ -19,12 +20,12 @@ final readonly class FindTrackingOrderOwner implements ReadTrackingOrderOwner
 
     public function findForLog(string $orderId): ?TrackingOrderOwner
     {
-        $order = (bool) config('jnt.owner.enabled', false)
+        $order = OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(
                 modelClass: JntOrder::class,
                 id: $orderId,
                 owner: OwnerContext::CURRENT,
-                includeGlobal: (bool) config('jnt.owner.include_global', false),
+                includeGlobal: OwnerScopeConfigFactory::fromConfig('jnt.owner')->includeGlobal,
             )
             : JntOrder::query()->find($orderId);
 

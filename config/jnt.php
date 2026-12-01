@@ -48,11 +48,9 @@ return [
     | When enabled, orders are automatically scoped to the current owner.
     */
     'owner' => [
-        // Multi-tenant deployments must set JNT_OWNER_ENABLED=true; when
-        // disabled all reads and writes are global by design (single tenant).
-        'enabled' => env('JNT_OWNER_ENABLED', false),
-        'include_global' => env('JNT_OWNER_INCLUDE_GLOBAL', false),
-        'auto_assign_on_create' => env('JNT_OWNER_AUTO_ASSIGN', true),
+        'enabled' => env('JNT_OWNER_ENABLED'),
+        'include_global' => env('JNT_OWNER_INCLUDE_GLOBAL'),
+        'auto_assign_on_create' => env('JNT_OWNER_AUTO_ASSIGN'),
     ],
 
     'tracking' => [

@@ -7,6 +7,7 @@ namespace AIArmada\Jnt;
 use AIArmada\Cart\Conditions\ConditionProviderRegistry;
 use AIArmada\CommerceSupport\Contracts\OwnerResolverInterface;
 use AIArmada\CommerceSupport\Support\NullOwnerResolver;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Jnt\Contracts\CarrierTransportFactory;
 use AIArmada\Jnt\Contracts\StatusMappingStrategyInterface;
 use AIArmada\Jnt\Contracts\TrackingReader;
@@ -133,7 +134,7 @@ class JntServiceProvider extends PackageServiceProvider
 
     protected function assertOwnerResolverConfigured(): void
     {
-        if (! (bool) config('jnt.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
             return;
         }
 

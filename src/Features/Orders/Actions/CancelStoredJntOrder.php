@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Jnt\Features\Orders\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Jnt\Exceptions\JntApiException;
 use AIArmada\Jnt\Exceptions\JntConfigurationException;
@@ -100,7 +101,7 @@ final class CancelStoredJntOrder implements CancelStoredOrder
 
     private function lock(string $orderId): JntOrder
     {
-        if ((bool) config('jnt.owner.enabled', false)) {
+        if (OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
             OwnerWriteGuard::findOrFailForOwner(JntOrder::class, $orderId);
         }
 

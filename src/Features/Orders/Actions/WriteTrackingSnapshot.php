@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Jnt\Features\Orders\Actions;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Jnt\Features\Orders\Api\UpdateTrackingSnapshot;
 use AIArmada\Jnt\Features\Orders\Models\JntOrder;
@@ -21,7 +22,7 @@ final readonly class WriteTrackingSnapshot implements UpdateTrackingSnapshot
         ]));
 
         DB::transaction(function () use ($orderId, $attributes, $scanTime): void {
-            if ((bool) config('jnt.owner.enabled', false)) {
+            if (OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
                 OwnerWriteGuard::findOrFailForOwner(JntOrder::class, $orderId);
             }
 

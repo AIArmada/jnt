@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AIArmada\Jnt\Features\Orders\Queries;
 
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Jnt\Features\Orders\Api\ReadWaybillOrder;
 use AIArmada\Jnt\Features\Orders\Api\WaybillOrder;
@@ -13,7 +14,7 @@ final readonly class FindWaybillOrder implements ReadWaybillOrder
 {
     public function find(string $id): WaybillOrder
     {
-        $order = (bool) config('jnt.owner.enabled', false)
+        $order = OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled
             ? OwnerWriteGuard::findOrFailForOwner(JntOrder::class, $id)
             : JntOrder::query()->findOrFail($id);
 

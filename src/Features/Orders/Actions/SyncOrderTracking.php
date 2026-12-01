@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AIArmada\Jnt\Features\Orders\Actions;
 
 use AIArmada\CommerceSupport\Support\OwnerContext;
+use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\CommerceSupport\Support\OwnerWriteGuard;
 use AIArmada\Jnt\Data\TrackingData;
 use AIArmada\Jnt\Data\TrackingStatus;
@@ -177,7 +178,7 @@ class SyncOrderTracking
      */
     public function getOrdersNeedingTrackingUpdate(int $limit = 100): Collection
     {
-        if (! (bool) config('jnt.owner.enabled', false)) {
+        if (! OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
             return JntOrder::query()
                 ->whereNotNull('tracking_number')
                 ->whereNull('delivered_at')
@@ -196,7 +197,7 @@ class SyncOrderTracking
             throw new AuthorizationException('JNT tracking updates require an explicit owner context when jnt.owner.enabled is true.');
         }
 
-        $includeGlobal = (bool) config('jnt.owner.include_global', false);
+        $includeGlobal = OwnerScopeConfigFactory::fromConfig('jnt.owner')->includeGlobal;
 
         return $this->getOrdersNeedingTrackingUpdateForOwner(owner: $owner, includeGlobal: $includeGlobal, limit: $limit);
 
@@ -211,7 +212,7 @@ class SyncOrderTracking
      */
     public function getOrdersNeedingTrackingUpdateForOwner(?Model $owner, bool $includeGlobal = false, int $limit = 100): Collection
     {
-        $includeGlobal = $includeGlobal && (bool) config('jnt.owner.include_global', false);
+        $includeGlobal = $includeGlobal && OwnerScopeConfigFactory::fromConfig('jnt.owner')->includeGlobal;
 
         /** @var Builder<JntOrder> $query */
         $query = JntOrder::query()->forOwner(owner: $owner, includeGlobal: $includeGlobal);
