@@ -12,28 +12,23 @@ namespace AIArmada\Jnt\Enums;
  */
 enum CancellationReason: string
 {
-    // Customer-Initiated Cancellations
     case CUSTOMER_REQUEST = 'customer_request';
     case CUSTOMER_CHANGED_MIND = 'customer_changed_mind';
     case CUSTOMER_ORDERED_BY_MISTAKE = 'customer_ordered_by_mistake';
     case CUSTOMER_FOUND_BETTER_PRICE = 'customer_found_better_price';
 
-    // Merchant-Initiated Cancellations
     case OUT_OF_STOCK = 'out_of_stock';
     case INCORRECT_PRICING = 'incorrect_pricing';
     case UNABLE_TO_FULFILL = 'unable_to_fulfill';
     case DUPLICATE_ORDER = 'duplicate_order';
 
-    // Address/Delivery Issues
     case INCORRECT_ADDRESS = 'incorrect_address';
     case ADDRESS_NOT_SERVICEABLE = 'address_not_serviceable';
     case DELIVERY_NOT_AVAILABLE = 'delivery_not_available';
 
-    // Payment Issues
     case PAYMENT_FAILED = 'payment_failed';
     case PAYMENT_PENDING_TOO_LONG = 'payment_pending_too_long';
 
-    // Other
     case SYSTEM_ERROR = 'system_error';
     case OTHER = 'other';
 

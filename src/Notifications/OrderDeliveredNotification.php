@@ -44,7 +44,6 @@ final class OrderDeliveredNotification extends Notification implements ShouldQue
             $message->line('Order ID: ' . $this->tracking->orderId);
         }
 
-        // Get delivery details
         if (count($this->tracking->details) > 0) {
             $latest = $this->tracking->getLatestDetail();
             if ($latest instanceof TrackingDetailData) {

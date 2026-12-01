@@ -70,7 +70,6 @@ class SyncOrderTracking
 
                 $this->insertMissingSyncEvents($order, $trackingNumber, $trackingData);
 
-                // Update order status
                 $currentStatus = $this->trackingStatus->getCurrentStatus($trackingData);
                 $previousStatusCode = $order->last_status_code;
                 $latestDetail = $trackingData->getLatestDetail();
@@ -81,7 +80,6 @@ class SyncOrderTracking
                     $order->last_status = $latestDetail->description;
                     $order->last_tracked_at = CarbonImmutable::now();
 
-                    // Set lifecycle timestamps based on tracking events
                     if ($this->hasProblemType($latestDetail->problemType)) {
                         if ($order->problem_at === null) {
                             $order->problem_at = CarbonImmutable::now();
@@ -106,7 +104,6 @@ class SyncOrderTracking
                         $order->problem_at = null;
                     }
 
-                    // Mark as delivered if appropriate
                     if ($currentStatus === TrackingStatus::Delivered && $order->delivered_at === null) {
                         $deliveredAt = $this->trackingStatus->parseDetailScanTime($latestDetail);
 
@@ -123,7 +120,6 @@ class SyncOrderTracking
                 );
                 $order->refresh();
 
-                // Fire status changed event if status actually changed
                 if ($previousStatusCode !== $order->last_status_code) {
                     $statusChanged = new JntOrderStatusChanged(
                         (string) $order->getKey(),

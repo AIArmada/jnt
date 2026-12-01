@@ -188,7 +188,6 @@ class JntShippingDriver implements ShippingDriverInterface
                 $tracking = $this->jntService->trackParcel(null, $trackingNumber);
                 $orderId = $tracking->orderId;
             } catch (Throwable) {
-                // ponytail: best-effort orderId resolution
             }
 
             $response = $this->jntService->cancelOrder(
@@ -296,7 +295,6 @@ class JntShippingDriver implements ShippingDriverInterface
 
     public function servicesDestination(AddressData $destination): bool
     {
-        // JNT services Malaysia
         return in_array(mb_strtoupper($destination->country), ['MY', 'MYS'], true);
     }
 

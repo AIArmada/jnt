@@ -82,7 +82,6 @@ final class JntTrackingEvent extends Model
                 return;
             }
 
-            // Always fetch parent order without scope to detect cross-owner writes.
             $order = app(ReadTrackingOrderOwner::class)->findForEvent($event->order_id);
 
             if ($order === null) {

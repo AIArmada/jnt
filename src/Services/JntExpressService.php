@@ -39,9 +39,7 @@ class JntExpressService
         protected readonly ?string $password,
         protected readonly array $config = [],
         protected ?TrackingPollCache $pollCache = null,
-    ) {
-        // Client is now lazy-loaded on first use
-    }
+    ) {}
 
     /**
      * Option 1: Builder Pattern (for complex orders)
@@ -378,13 +376,11 @@ class JntExpressService
 
         foreach ($ordersData as $orderData) {
             try {
-                // Convert clean field names to J&T API format
                 $apiOrderData = FieldNameConverter::convert($orderData);
 
                 $order = $this->createOrderFromArray($apiOrderData);
                 $successful[] = $order;
             } catch (Throwable $e) {
-                // Support both clean (orderId) and API (txlogisticId) field names for error reporting
                 $orderId = $orderData['orderId'] ?? $orderData['txlogisticId'] ?? 'unknown';
                 $failed[] = [
                     'orderId' => $orderId,
@@ -433,13 +429,9 @@ class JntExpressService
         $successful = [];
         $failed = [];
 
-        // Build concurrent tasks - pass primitives only to avoid serialization issues
-        // Each closure will resolve a fresh service instance in its child process.
-        // Tasks use list keys so duplicate identifiers are preserved, not collapsed.
         $tasks = [];
         $inOwnerContext = $this->requiresLocalBatchExecution();
 
-        // Tasks for order IDs
         foreach (array_values($orderIds) as $index => $orderId) {
             $tasks["order:{$index}:{$orderId}"] = $inOwnerContext
                 ? fn (): array => self::executeTrackingTask($orderId, null, $this)
@@ -449,7 +441,6 @@ class JntExpressService
                 );
         }
 
-        // Tasks for tracking numbers
         foreach (array_values($trackingNumbers) as $index => $trackingNumber) {
             $tasks["tracking:{$index}:{$trackingNumber}"] = $inOwnerContext
                 ? fn (): array => self::executeTrackingTask(null, $trackingNumber, $this)
@@ -459,16 +450,13 @@ class JntExpressService
                 );
         }
 
-        // If no tasks, return early
         if ($tasks === []) {
             return ['successful' => [], 'failed' => []];
         }
 
-        // Execute tracking requests in bounded parallel chunks
         /** @var list<(array{success: true, data: TrackingData, identifier: string, type: string}|array{success: false, error: string, identifier: string, type: string})> $results */
         $results = $this->runTasksInChunks($tasks, $inOwnerContext);
 
-        // Process results
         foreach ($results as $result) {
             if ($result['success']) {
                 $successful[] = $result['data'];
@@ -571,8 +559,6 @@ class JntExpressService
             return ['successful' => [], 'failed' => []];
         }
 
-        // Build concurrent tasks - pass primitives only. Tasks use list keys
-        // so duplicate order IDs are preserved, not collapsed.
         $tasks = [];
         $inOwnerContext = $this->requiresLocalBatchExecution();
         foreach (array_values($orderIds) as $index => $orderId) {
@@ -581,7 +567,6 @@ class JntExpressService
                 : static fn (): array => self::executePrintTask($orderId, $templateName);
         }
 
-        // Execute print requests in bounded parallel chunks
         /** @var list<(array{success: true, orderId: string, data: array<string, mixed>}|array{success: false, orderId: string, error: string})> $results */
         $results = $this->runTasksInChunks($tasks, $inOwnerContext);
 
@@ -694,7 +679,6 @@ class JntExpressService
         $type = $orderId !== null ? 'orderId' : 'trackingNumber';
 
         try {
-            // Resolve a fresh service instance in the child process
             /** @var JntExpressService $service */
             $service ??= app(self::class);
             $tracking = $service->trackParcel(orderId: $orderId, trackingNumber: $trackingNumber);

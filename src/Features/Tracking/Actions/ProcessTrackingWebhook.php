@@ -132,7 +132,6 @@ final class ProcessTrackingWebhook
      */
     private function mapToStatus(string $scanType, array $payload): ?TrackingStatus
     {
-        // J&T scan types mapping
         return match (mb_strtoupper($scanType)) {
             'PICKUP', 'COLLECTED' => TrackingStatus::PickedUp,
             'IN_TRANSIT', 'TRANSIT', 'ARRIVED', 'DEPARTED' => TrackingStatus::InTransit,

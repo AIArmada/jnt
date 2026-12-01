@@ -74,11 +74,9 @@ class JntHealthCheck extends CommerceHealthCheck
         }
 
         try {
-            // Verify the client can be instantiated
             $client = app(CarrierTransportFactory::class)->create(config('jnt', []));
             unset($client);
 
-            // If we get here, the client is configured
             return $this->success('J&T Express API is configured', [
                 'environment' => $normalizedEnvironment,
                 'base_url' => $baseUrl,

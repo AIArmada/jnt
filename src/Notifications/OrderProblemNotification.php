@@ -47,7 +47,6 @@ final class OrderProblemNotification extends Notification implements ShouldQueue
             $message->line('Order ID: ' . $this->tracking->orderId);
         }
 
-        // Get problem details
         if (count($this->tracking->details) > 0) {
             $latest = $this->tracking->getLatestDetail();
             if ($latest instanceof TrackingDetailData) {

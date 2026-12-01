@@ -126,7 +126,6 @@ final readonly class PrintWaybillData
             return false;
         }
 
-        // Check for PDF magic number (%PDF-)
         return str_starts_with($content, '%PDF-');
     }
 

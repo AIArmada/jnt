@@ -32,7 +32,6 @@ final readonly class TrackingDetailData
         public ?string $longitude = null,
         public ?string $latitude = null,
         public ?string $timeZone = null,
-        // Additional fields from complete API documentation
         public ?string $otp = null,
         public ?string $secondLevelTypeCode = null,
         public ?string $wcTraceFlag = null,
@@ -98,7 +97,7 @@ final readonly class TrackingDetailData
             signUrl: self::optionalString($data, 'signUrl'),
             electronicSignaturePicUrl: self::optionalString($data, 'electronicSignaturePicUrl'),
             scanNetworkId: self::optionalNetworkId($data),
-            scanNetworkCountry: self::optionalString($data, 'scanNetworkCountray'), // API has typo
+            scanNetworkCountry: self::optionalString($data, 'scanNetworkCountray'),
         );
     }
 
@@ -143,7 +142,7 @@ final readonly class TrackingDetailData
             'signUrl' => $this->signUrl,
             'electronicSignaturePicUrl' => $this->electronicSignaturePicUrl,
             'scanNetworkId' => $this->scanNetworkId,
-            'scanNetworkCountray' => $this->scanNetworkCountry, // API has typo
+            'scanNetworkCountray' => $this->scanNetworkCountry,
         ], fn (string | int | null $value): bool => $value !== null);
     }
 

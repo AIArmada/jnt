@@ -47,7 +47,6 @@ class FieldNameConverter
     {
         $converted = $data;
 
-        // Order-level field mappings
         if (isset($data['orderId'])) {
             $converted['txlogisticId'] = $data['orderId'];
             unset($converted['orderId']);
@@ -58,17 +57,14 @@ class FieldNameConverter
             unset($converted['trackingNumber']);
         }
 
-        // Convert sender address fields
         if (isset($data['sender']) && is_array($data['sender'])) {
             $converted['sender'] = self::convertAddress($data['sender']);
         }
 
-        // Convert receiver address fields
         if (isset($data['receiver']) && is_array($data['receiver'])) {
             $converted['receiver'] = self::convertAddress($data['receiver']);
         }
 
-        // Convert items array
         if (isset($data['items']) && is_array($data['items'])) {
             $converted['items'] = array_map(
                 fn ($item): mixed => is_array($item) ? self::convertItem($item) : $item,
@@ -76,7 +72,6 @@ class FieldNameConverter
             );
         }
 
-        // Convert packageInfo fields
         if (isset($data['packageInfo']) && is_array($data['packageInfo'])) {
             $converted['packageInfo'] = self::convertPackageInfo($data['packageInfo']);
         }

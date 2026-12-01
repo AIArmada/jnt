@@ -48,7 +48,6 @@ final class JntOrderParcel extends Model implements Auditable
     protected static function booted(): void
     {
         static::creating(function (JntOrderParcel $parcel): void {
-            // Always fetch parent order without scope to detect cross-owner writes.
             $order = JntOrder::query()->withoutOwnerScope()->find($parcel->order_id);
 
             if ($order === null) {

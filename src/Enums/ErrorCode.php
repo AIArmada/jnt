@@ -12,13 +12,10 @@ namespace AIArmada\Jnt\Enums;
  */
 enum ErrorCode: int
 {
-    // Success
     case SUCCESS = 1;
 
-    // Generic Failure
     case FAIL = 0;
 
-    // Authentication Errors (145003xxx)
     case DIGEST_EMPTY = 145003052;
     case API_ACCOUNT_EMPTY = 145003051;
     case TIMESTAMP_EMPTY = 145003053;
@@ -26,13 +23,11 @@ enum ErrorCode: int
     case API_ACCOUNT_NO_PERMISSION = 145003012;
     case SIGNATURE_VERIFICATION_FAILED = 145003030;
 
-    // Validation Errors (145003050, 999001010)
     case ILLEGAL_PARAMETERS = 145003050;
     case CUSTOMER_CODE_REQUIRED = 999001010;
     case PASSWORD_REQUIRED = 999001011;
     case TX_LOGISTIC_ID_REQUIRED = 999001012;
 
-    // Data Errors (999001030, 999002xxx)
     case DATA_NOT_FOUND = 999001030;
     case DATA_NOT_FOUND_CANCEL = 999002000;
     case ORDER_CANNOT_BE_CANCELLED = 999002010;
@@ -114,7 +109,6 @@ enum ErrorCode: int
             self::SUCCESS => 'Success',
             self::FAIL => 'Operation failed',
 
-            // Authentication
             self::DIGEST_EMPTY => 'Signature digest is empty',
             self::API_ACCOUNT_EMPTY => 'API account is empty',
             self::TIMESTAMP_EMPTY => 'Timestamp is empty',
@@ -122,13 +116,11 @@ enum ErrorCode: int
             self::API_ACCOUNT_NO_PERMISSION => 'API account has no interface permissions',
             self::SIGNATURE_VERIFICATION_FAILED => 'Headers signature verification failed',
 
-            // Validation
             self::ILLEGAL_PARAMETERS => 'Illegal parameters',
             self::CUSTOMER_CODE_REQUIRED => 'Customer code is required',
             self::PASSWORD_REQUIRED => 'Password is required',
             self::TX_LOGISTIC_ID_REQUIRED => 'Transaction logistic ID is required',
 
-            // Data
             self::DATA_NOT_FOUND => 'Data cannot be found',
             self::DATA_NOT_FOUND_CANCEL => 'Data cannot be found for cancellation',
             self::ORDER_CANNOT_BE_CANCELLED => 'Order status cannot be cancelled',
@@ -144,7 +136,6 @@ enum ErrorCode: int
             self::SUCCESS => 'The request completed successfully',
             self::FAIL => 'The request failed to complete',
 
-            // Authentication
             self::DIGEST_EMPTY => 'The digest (signature) header is missing. Please generate a signature using the Signature Tools.',
             self::API_ACCOUNT_EMPTY => 'The apiAccount header is missing. You can find your apiAccount in the Console.',
             self::TIMESTAMP_EMPTY => 'The timestamp header is missing. Timestamp must be in milliseconds (UTC+8).',
@@ -152,13 +143,11 @@ enum ErrorCode: int
             self::API_ACCOUNT_NO_PERMISSION => 'Your API account does not have permission for this interface. Please request access and ensure it is in the complete launching list.',
             self::SIGNATURE_VERIFICATION_FAILED => 'The signature verification failed. Ensure you are using the correct privateKey and signing the bizContent correctly.',
 
-            // Validation
             self::ILLEGAL_PARAMETERS => 'One or more parameters are invalid. Please check the request format and field values.',
             self::CUSTOMER_CODE_REQUIRED => 'The customerCode field in Business Parameter is mandatory. Please provide your customer code.',
             self::PASSWORD_REQUIRED => 'The password field in Business Parameter is mandatory. Generate it using the Signature Tools.',
             self::TX_LOGISTIC_ID_REQUIRED => 'The txlogisticId (order ID) field in Business Parameter is mandatory.',
 
-            // Data
             self::DATA_NOT_FOUND => 'No data found for the provided reference. Please verify the order ID or tracking number.',
             self::DATA_NOT_FOUND_CANCEL => 'No data found for cancellation. The order may not exist or has already been cancelled.',
             self::ORDER_CANNOT_BE_CANCELLED => 'The order cannot be cancelled due to its current status. Only pending orders can be cancelled.',
@@ -173,7 +162,7 @@ enum ErrorCode: int
         return match ($this) {
             self::TIMESTAMP_EMPTY,
             self::SIGNATURE_VERIFICATION_FAILED,
-            self::ILLEGAL_PARAMETERS => true, // May be transient (clock skew, network issues)
+            self::ILLEGAL_PARAMETERS => true,
             default => false,
         };
     }

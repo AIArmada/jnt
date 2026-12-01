@@ -228,20 +228,16 @@ class JntServiceProvider extends PackageServiceProvider
             );
         });
 
-        // Register facade accessor alias
         $this->app->alias(JntExpressService::class, 'jnt-express');
 
-        // Register webhook service
         $this->app->bind(WebhookService::class, fn (Application $app): WebhookService => new WebhookService(
             privateKey: $app->make('config')->get('jnt.private_key'),
         ));
 
-        // Register status mapper service
         $this->app->singleton(JntStatusMapper::class, fn (): JntStatusMapper => new JntStatusMapper);
         $this->app->alias(JntStatusMapper::class, 'jnt.status-mapper');
         $this->app->bind(StatusMappingStrategyInterface::class, fn (Application $app): StatusMappingStrategyInterface => $app->make(JntStatusMapper::class));
 
-        // Register status mapping strategy registry and register JNT's strategy
         $this->app->singleton(StatusMappingStrategyRegistry::class, function (): StatusMappingStrategyRegistry {
             $registry = new StatusMappingStrategyRegistry;
 
@@ -250,7 +246,6 @@ class JntServiceProvider extends PackageServiceProvider
             return $registry;
         });
 
-        // Register tracking service
         $this->app->bind(JntTrackingService::class, fn (Application $app): JntTrackingService => new JntTrackingService(
             expressService: $app->make(JntExpressService::class),
             statusMapper: $app->make(JntStatusMapper::class),
@@ -304,7 +299,6 @@ class JntServiceProvider extends PackageServiceProvider
      */
     protected function registerShippingDriver(): void
     {
-        // Only register if the shipping package is installed
         if (! class_exists(ShippingManager::class)) {
             return;
         }

@@ -267,16 +267,12 @@ class OrderBuilder
      */
     protected function validate(): void
     {
-        // Build validation data array
         $data = $this->buildValidationData();
 
-        // Define validation rules
         $rules = $this->buildValidationRules();
 
-        // Create validator instance
         $validator = Validator::make($data, $rules);
 
-        // Custom attribute names for better error messages
         $validator->setAttributeNames([
             'order_id' => 'orderId',
             'sender' => 'Sender address',
@@ -307,7 +303,6 @@ class OrderBuilder
             'items.*.description' => 'Item #:position description',
         ]);
 
-        // Custom error messages to match expected format
         $validator->setCustomMessages([
             'order_id.required' => ':attribute is required',
             'order_id.max' => ':attribute must not exceed :max characters',
@@ -327,13 +322,10 @@ class OrderBuilder
             'items.*.quantity.max' => ':attribute must be between 1 and :max',
         ]);
 
-        // Validate and throw exception if validation fails
         if ($validator->fails()) {
-            // Get all errors
             $errors = $validator->errors()->toArray();
             $firstError = $validator->errors()->first();
 
-            // Extract field name from first error key
             $field = array_key_first($errors) ?? 'unknown';
 
             throw JntValidationException::fieldValidationFailed($field, $firstError, $errors);
@@ -355,7 +347,6 @@ class OrderBuilder
             'package_info' => $this->packageInfo,
         ];
 
-        // Add sender data if available
         if ($this->sender instanceof AddressData) {
             $data['sender_name'] = $this->sender->name;
             $data['sender_phone'] = $this->sender->phone;
@@ -363,7 +354,6 @@ class OrderBuilder
             $data['sender_post_code'] = $this->sender->postCode;
         }
 
-        // Add receiver data if available
         if ($this->receiver instanceof AddressData) {
             $data['receiver_name'] = $this->receiver->name;
             $data['receiver_phone'] = $this->receiver->phone;
@@ -371,7 +361,6 @@ class OrderBuilder
             $data['receiver_post_code'] = $this->receiver->postCode;
         }
 
-        // Add return address data if provided
         if ($this->returnAddress instanceof AddressData) {
             $data['return_address_name'] = $this->returnAddress->name;
             $data['return_address_phone'] = $this->returnAddress->phone;
@@ -379,7 +368,6 @@ class OrderBuilder
             $data['return_address_post_code'] = $this->returnAddress->postCode;
         }
 
-        // Add package info data if available
         if ($this->packageInfo instanceof PackageInfoData) {
             $data['package_weight'] = $this->packageInfo->weight;
             $data['package_quantity'] = $this->packageInfo->quantity;
@@ -398,7 +386,6 @@ class OrderBuilder
             }
         }
 
-        // Add items data as nested arrays for proper Laravel validation
         foreach ($this->items as $item) {
             $itemData = [
                 'name' => $item->name,
@@ -414,7 +401,6 @@ class OrderBuilder
             $data['items'][] = $itemData;
         }
 
-        // Add optional fields
         if ($this->remark !== null) {
             $data['remark'] = $this->remark;
         }
@@ -440,7 +426,6 @@ class OrderBuilder
     protected function buildValidationRules(): array
     {
         $rules = [
-            // Required fields
             'order_id' => ['required', 'string', 'max:50'], // API limit: txlogisticId max 50 chars
             'sender' => ['required'],
             'receiver' => ['required'],
@@ -448,7 +433,6 @@ class OrderBuilder
             'package_info' => ['required'],
         ];
 
-        // Only add detailed validation rules if the objects are not null
         if ($this->sender instanceof AddressData) {
             $rules['sender_name'] = ['required', 'string', 'max:200'];
             $rules['sender_phone'] = ['required', 'string', new PhoneNumber];
@@ -472,7 +456,6 @@ class OrderBuilder
             $rules['package_height'] = ['nullable', 'numeric', new DimensionInCentimeters];
         }
 
-        // Add return address validation if provided
         if ($this->returnAddress instanceof AddressData) {
             $rules['return_address_name'] = ['required', 'string', 'max:200'];
             $rules['return_address_phone'] = ['required', 'string', new PhoneNumber];
@@ -480,7 +463,6 @@ class OrderBuilder
             $rules['return_address_post_code'] = ['required', 'string', new MalaysianPostalCode];
         }
 
-        // Add items validation rules using wildcard (only if items exist)
         if ($this->items !== []) {
             $rules['items.*.name'] = ['required', 'string', 'max:200'];
             $rules['items.*.quantity'] = ['required', 'integer', 'min:1', 'max:999'];
@@ -489,7 +471,6 @@ class OrderBuilder
             $rules['items.*.description'] = ['nullable', 'string', 'max:500'];
         }
 
-        // Optional fields
         if ($this->remark !== null) {
             $rules['remark'] = ['string', 'max:300']; // API limit: max 300 chars
         }

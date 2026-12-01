@@ -11,7 +11,6 @@ namespace AIArmada\Jnt\Enums;
  */
 enum ScanTypeCode: string
 {
-    // Cargo/Customs Operations (400-405)
     case PICKED_UP_FROM_CARGO = '400';
     case CUSTOMS_CLEARANCE_IN_PROCESS = '401';
     case CUSTOMS_CLEARANCE = '402';
@@ -19,19 +18,16 @@ enum ScanTypeCode: string
     case PACKAGE_INBOUND = '404';
     case CENTER_INBOUND = '405';
 
-    // Normal Flow (10-100)
     case PARCEL_PICKUP = '10';
     case OUTBOUND_SCAN = '20';
     case ARRIVAL = '30';
     case DELIVERY_SCAN = '94';
     case PARCEL_SIGNED = '100';
 
-    // Problems & Returns (110-173)
     case PROBLEMATIC_SCANNING = '110';
     case RETURN_SCAN = '172';
     case RETURN_SIGN = '173';
 
-    // Terminal/Abnormal States (200-306)
     case COLLECTED = '200';
     case DAMAGE_PARCEL = '201';
     case LOST_PARCEL = '300';

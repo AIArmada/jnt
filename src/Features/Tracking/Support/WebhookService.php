@@ -58,7 +58,6 @@ class WebhookService
 
         $expected = $this->generateSignature($bizContent);
 
-        // Use timing-safe comparison to prevent timing attacks
         return hash_equals($expected, $digest);
     }
 
@@ -91,14 +90,12 @@ class WebhookService
      */
     public function parseWebhook(Request $request): WebhookData
     {
-        // Validate request has required fields
         $validated = $request->validate([
             'bizContent' => ['required', 'string'],
         ]);
 
         $bizContent = WebhookPayload::decode($validated['bizContent']);
 
-        // Parse tracking details
         $details = array_map(
             static function (mixed $detail): TrackingDetailData {
                 if (! is_array($detail)) {

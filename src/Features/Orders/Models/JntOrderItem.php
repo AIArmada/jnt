@@ -49,7 +49,6 @@ final class JntOrderItem extends Model implements Auditable
     protected static function booted(): void
     {
         static::creating(function (JntOrderItem $item): void {
-            // Always fetch the parent order without scope to allow cross-owner detection.
             $order = JntOrder::query()->withoutOwnerScope()->find($item->order_id);
 
             if ($order === null) {
@@ -57,8 +56,6 @@ final class JntOrderItem extends Model implements Auditable
             }
 
             if ($item->owner_type !== null || $item->owner_id !== null) {
-                // Owner was already set (e.g. by auto-assign from context).
-                // Validate that the parent order belongs to the same owner.
                 if ($order->owner_type !== $item->owner_type
                     || (string) $order->owner_id !== (string) $item->owner_id) {
                     throw new InvalidArgumentException(
@@ -71,7 +68,6 @@ final class JntOrderItem extends Model implements Auditable
                 return;
             }
 
-            // Propagate owner from parent order.
             $item->owner_type = $order->owner_type;
             $item->owner_id = $order->owner_id;
 

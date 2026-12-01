@@ -22,7 +22,6 @@ final class JntApiException extends JntException
         int $code = 0,
         ?Throwable $previous = null
     ) {
-        // Pass errorCode and apiResponse (as data) to parent, add endpoint as child property
         parent::__construct($message, $errorCode, $apiResponse, $code, $previous);
     }
 

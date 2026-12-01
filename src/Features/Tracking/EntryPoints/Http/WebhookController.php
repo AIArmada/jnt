@@ -82,7 +82,6 @@ class WebhookController
             /** @var JsonResponse $response */
             return $response;
         } catch (ValidationException $e) {
-            // Invalid request structure
             Log::warning('J&T webhook validation failed', [
                 'errors' => $e->errors(),
             ]);
@@ -91,7 +90,6 @@ class WebhookController
 
             return response()->json($response, 422);
         } catch (JntValidationException $e) {
-            // Invalid bizContent
             Log::warning('J&T webhook processing failed', [
                 'field' => $e->field ?? 'unknown',
             ]);
@@ -114,7 +112,6 @@ class WebhookController
                 'message' => 'Not Found',
             ], 404);
         } catch (Throwable $e) {
-            // Unexpected error
             Log::error('J&T webhook processing error', [
                 'exception' => $e::class,
             ]);

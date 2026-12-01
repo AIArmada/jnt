@@ -174,7 +174,6 @@ final class NotifyShipmentStatusChanged
      */
     private function getEstimatedDelivery(): string
     {
-        // Calculate from default days since JntOrder doesn't have estimated_delivery_at
         $days = config('jnt.shipping.default_estimated_days', 3);
 
         return CarbonImmutable::now()->addDays($days)->format('Y-m-d');
