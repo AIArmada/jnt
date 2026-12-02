@@ -10,7 +10,7 @@ use AIArmada\Jnt\Features\Orders\Api\UpdateTrackingSnapshot;
 use AIArmada\Jnt\Features\Orders\Models\JntOrder;
 use AIArmada\Jnt\Features\Tracking\Api\ReadLatestTrackingScan;
 use DateTimeImmutable;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 final readonly class WriteTrackingSnapshot implements UpdateTrackingSnapshot
 {
@@ -21,8 +21,8 @@ final readonly class WriteTrackingSnapshot implements UpdateTrackingSnapshot
             'problem_at', 'exception_at', 'returned_at', 'resolved_at', 'delivered_at',
         ]));
 
-        DB::transaction(function () use ($orderId, $attributes, $scanTime): void {
-            if (OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
+        (new JntOrder)->getConnection()->transaction(function () use ($orderId, $attributes, $scanTime): void {
+            if (OwnerScopeConfigFactory::forModelClass(JntOrder::class)->enabled) {
                 OwnerWriteGuard::findOrFailForOwner(JntOrder::class, $orderId);
             }
 
@@ -34,7 +34,9 @@ final readonly class WriteTrackingSnapshot implements UpdateTrackingSnapshot
             }
 
             $order->fill($attributes);
-            $order->save();
+            if (! $order->save()) {
+                throw new RuntimeException('J&T tracking snapshot persistence was cancelled.');
+            }
         });
     }
 }

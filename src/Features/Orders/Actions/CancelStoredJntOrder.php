@@ -13,8 +13,8 @@ use AIArmada\Jnt\Features\Orders\Models\JntOrder;
 use AIArmada\Jnt\Services\JntExpressService;
 use Carbon\CarbonImmutable;
 use DomainException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use RuntimeException;
 use Throwable;
 
 final class CancelStoredJntOrder implements CancelStoredOrder
@@ -27,7 +27,7 @@ final class CancelStoredJntOrder implements CancelStoredOrder
             throw new DomainException('A valid cancellation reason is required.');
         }
 
-        $order = DB::transaction(function () use ($orderId): JntOrder {
+        $order = (new JntOrder)->getConnection()->transaction(function () use ($orderId): JntOrder {
             $order = $this->lock($orderId);
 
             if ($order->cancellation_started_at !== null) {
@@ -38,7 +38,9 @@ final class CancelStoredJntOrder implements CancelStoredOrder
                 throw new DomainException('This shipping order cannot be cancelled.');
             }
 
-            $order->update(['cancellation_started_at' => CarbonImmutable::now()]);
+            if (! $order->update(['cancellation_started_at' => CarbonImmutable::now()])) {
+                throw new RuntimeException('J&T cancellation reservation was cancelled.');
+            }
 
             return $order;
         });
@@ -68,19 +70,21 @@ final class CancelStoredJntOrder implements CancelStoredOrder
             throw new DomainException('The carrier rejected the cancellation.');
         }
 
-        DB::transaction(function () use ($orderId, $reason): void {
+        (new JntOrder)->getConnection()->transaction(function () use ($orderId, $reason): void {
             $order = $this->lock($orderId);
 
             if ($order->hasTerminalStatus()) {
                 throw new DomainException('The order changed during cancellation. Verify its outcome with the carrier.');
             }
 
-            $order->update([
+            if (! $order->update([
                 'status' => 'cancelled',
                 'cancellation_started_at' => null,
                 'cancelled_at' => CarbonImmutable::now(),
                 'cancellation_reason' => $reason,
-            ]);
+            ])) {
+                throw new RuntimeException('J&T cancellation outcome persistence was cancelled.');
+            }
         });
     }
 
@@ -96,12 +100,16 @@ final class CancelStoredJntOrder implements CancelStoredOrder
 
     private function release(string $orderId): void
     {
-        DB::transaction(fn () => $this->lock($orderId)->update(['cancellation_started_at' => null]));
+        (new JntOrder)->getConnection()->transaction(function () use ($orderId): void {
+            if (! $this->lock($orderId)->update(['cancellation_started_at' => null])) {
+                throw new RuntimeException('J&T cancellation reservation release was cancelled.');
+            }
+        });
     }
 
     private function lock(string $orderId): JntOrder
     {
-        if (OwnerScopeConfigFactory::fromConfig('jnt.owner')->enabled) {
+        if (OwnerScopeConfigFactory::forModelClass(JntOrder::class)->enabled) {
             OwnerWriteGuard::findOrFailForOwner(JntOrder::class, $orderId);
         }
 
