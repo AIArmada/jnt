@@ -15,8 +15,6 @@ Configure table names and prefixes:
     // Table name prefix (default: jnt_)
     'table_prefix' => 'jnt_',
 
-    // JSON column type for package JSON columns
-    'json_column_type' => env('JNT_JSON_COLUMN_TYPE', 'jsonb'),
 
     // Override individual table names
     'tables' => [
@@ -29,8 +27,7 @@ Configure table names and prefixes:
 ],
 ```
 
-`commerce_json_column_type('jnt')` resolves the column type from `JNT_JSON_COLUMN_TYPE`, then
-`COMMERCE_JSON_COLUMN_TYPE`, then `jnt.database.json_column_type`, defaulting to `jsonb`.
+All database JSON columns use PostgreSQL JSONB.
 
 ### Custom Table Names
 

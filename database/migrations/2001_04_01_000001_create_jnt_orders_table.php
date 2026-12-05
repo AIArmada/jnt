@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -13,10 +12,7 @@ return new class extends Migration
     {
         $tableName = config('jnt.database.tables.orders', config('jnt.database.table_prefix', 'jnt_') . 'orders');
 
-        $jsonType = (string) commerce_json_column_type('jnt', 'jsonb');
-        $usePostgresGin = $jsonType === 'jsonb' && DB::connection()->getDriverName() === 'pgsql';
-
-        Schema::create($tableName, function (Blueprint $table) use ($jsonType, $usePostgresGin): void {
+        Schema::create($tableName, function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('order_id', 50)->unique();
             $table->string('tracking_number', 30)->nullable()->unique();
@@ -56,14 +52,14 @@ return new class extends Migration
             $table->timestampTz('returned_at')->nullable();
             $table->timestampTz('resolved_at')->nullable();
             $table->text('remark')->nullable();
-            $table->{$jsonType}('sender')->nullable();
-            $table->{$jsonType}('receiver')->nullable();
-            $table->{$jsonType}('return_info')->nullable();
-            $table->{$jsonType}('offer_fee_info')->nullable();
-            $table->{$jsonType}('customs_info')->nullable();
-            $table->{$jsonType}('request_payload')->nullable();
-            $table->{$jsonType}('response_payload')->nullable();
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('sender')->nullable();
+            $table->jsonb('receiver')->nullable();
+            $table->jsonb('return_info')->nullable();
+            $table->jsonb('offer_fee_info')->nullable();
+            $table->jsonb('customs_info')->nullable();
+            $table->jsonb('request_payload')->nullable();
+            $table->jsonb('response_payload')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->nullableMorphs('owner');
             $table->timestampsTz();
 
@@ -71,11 +67,9 @@ return new class extends Migration
             $table->index(['status', 'created_at'], 'jnt_orders_status_date_idx');
             $table->index(['delivered_at', 'last_tracked_at'], 'jnt_orders_delivered_tracking_idx');
 
-            if ($usePostgresGin) {
-                $table->index('sender', 'jnt_orders_sender_gin_index', 'gin');
-                $table->index('receiver', 'jnt_orders_receiver_gin_index', 'gin');
-                $table->index('metadata', 'jnt_orders_metadata_gin_index', 'gin');
-            }
+            $table->index('sender', 'jnt_orders_sender_gin_index', 'gin');
+            $table->index('receiver', 'jnt_orders_receiver_gin_index', 'gin');
+            $table->index('metadata', 'jnt_orders_metadata_gin_index', 'gin');
         });
     }
 };

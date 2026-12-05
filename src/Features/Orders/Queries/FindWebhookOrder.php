@@ -34,13 +34,7 @@ final readonly class FindWebhookOrder implements ReadWebhookOrder
             throw new DomainException('Tracking synchronization requires a transaction.');
         }
 
-        $query = JntOrder::query()->withoutOwnerScope()->whereKey($expected->id);
-
-        if (DB::connection()->getDriverName() !== 'sqlite') {
-            $query->lockForUpdate();
-        }
-
-        $order = $query->first();
+        $order = JntOrder::query()->withoutOwnerScope()->whereKey($expected->id)->lockForUpdate()->first();
 
         if ($order === null || $order->order_id !== $expected->orderReference
             || $order->tracking_number !== $expected->trackingNumber

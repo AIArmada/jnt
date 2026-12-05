@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,10 +13,7 @@ return new class extends Migration
         $tables = config('jnt.database.tables', []);
         $prefix = config('jnt.database.table_prefix', 'jnt_');
         $orderItemsTable = $tables['order_items'] ?? $prefix . 'order_items';
-        $jsonType = (string) commerce_json_column_type('jnt', 'jsonb');
-        $usePostgresGin = $jsonType === 'jsonb' && DB::connection()->getDriverName() === 'pgsql';
-
-        Schema::create($orderItemsTable, function (Blueprint $table) use ($jsonType, $usePostgresGin): void {
+        Schema::create($orderItemsTable, function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->foreignUuid('order_id')->index();
             $table->string('name', 200);
@@ -27,15 +23,13 @@ return new class extends Migration
             $table->unsignedInteger('weight_grams');
             $table->unsignedBigInteger('unit_price_minor');
             $table->string('currency', 3)->default('MYR')->index();
-            $table->{$jsonType}('metadata')->nullable();
+            $table->jsonb('metadata')->nullable();
             $table->nullableMorphs('owner');
             $table->timestampsTz();
 
             $table->index(['order_id', 'name']);
 
-            if ($usePostgresGin) {
-                $table->index('metadata', 'jnt_order_items_metadata_gin_index', 'gin');
-            }
+            $table->index('metadata', 'jnt_order_items_metadata_gin_index', 'gin');
         });
     }
 };

@@ -43,7 +43,7 @@ keywords:
 ## Key surfaces
 - Models: `JntOrder`, `JntOrderItem`, `JntOrderParcel`, `JntTrackingEvent`, `JntWebhookLog`
 - Actions/Services: `Features/Orders/Actions/{CreateOrder,CancelStoredJntOrder,SyncOrderTracking}`, `Features/Tracking/Actions/{TrackParcel,ProcessTrackingWebhook,JntTrackingService}`, `Features/Tracking/Support/{JntStatusMapper,WebhookService}`, `Features/Waybills/Actions/{PrintWaybill,IssuePrintableWaybill}`, `Services/JntExpressService`
-- Config `jnt.php`: `orders`, `order_items`, `order_parcels`, `tracking_events`, `database`, `table_prefix`, `json_column_type`, `tables`, `environment`, `api_account`
+- Config `jnt.php`: `orders`, `order_items`, `order_parcels`, `tracking_events`, `database`, `table_prefix`, `tables`, `environment`, `api_account`
 
 ## Docs map
 - Start: `01-overview` → `03-configuration` → `04-usage` → `99-troubleshooting`

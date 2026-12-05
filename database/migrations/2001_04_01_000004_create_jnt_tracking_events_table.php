@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,10 +13,7 @@ return new class extends Migration
         $tables = config('jnt.database.tables', []);
         $prefix = config('jnt.database.table_prefix', 'jnt_');
         $trackingEventsTable = $tables['tracking_events'] ?? $prefix . 'tracking_events';
-        $jsonType = (string) commerce_json_column_type('jnt', 'jsonb');
-        $usePostgresGin = $jsonType === 'jsonb' && DB::connection()->getDriverName() === 'pgsql';
-
-        Schema::create($trackingEventsTable, function (Blueprint $table) use ($jsonType, $usePostgresGin): void {
+        Schema::create($trackingEventsTable, function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('event_hash', 64)->nullable();
             $table->foreignUuid('order_id')->nullable()->index();
@@ -57,7 +53,7 @@ return new class extends Migration
             $table->string('signature_picture_url', 500)->nullable();
             $table->string('sign_url', 500)->nullable();
             $table->string('electronic_signature_pic_url', 500)->nullable();
-            $table->{$jsonType}('payload')->nullable();
+            $table->jsonb('payload')->nullable();
             $table->nullableMorphs('owner');
             $table->timestampsTz();
 
@@ -65,9 +61,7 @@ return new class extends Migration
             $table->index(['order_id', 'scan_time'], 'jnt_tracking_events_order_history_idx');
             $table->unique('event_hash', 'jnt_tracking_events_event_hash_unique');
 
-            if ($usePostgresGin) {
-                $table->index('payload', 'jnt_tracking_events_payload_gin_index', 'gin');
-            }
+            $table->index('payload', 'jnt_tracking_events_payload_gin_index', 'gin');
         });
     }
 };
