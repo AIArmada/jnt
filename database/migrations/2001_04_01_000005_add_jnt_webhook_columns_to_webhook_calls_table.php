@@ -14,13 +14,11 @@ return new class extends Migration
             return;
         }
 
-        $table = (string) config('jnt.database.tables.webhook_calls', 'webhook_calls');
-
-        if (! Schema::hasTable($table)) {
+        if (! Schema::hasTable('webhook_calls')) {
             return;
         }
 
-        Schema::table($table, function (Blueprint $table): void {
+        Schema::table('webhook_calls', function (Blueprint $table): void {
             $table->foreignUuid('order_id')->nullable()->index();
 
             $table->string('tracking_number', 30)->nullable()->index();

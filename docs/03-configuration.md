@@ -22,10 +22,11 @@ Configure table names and prefixes:
         'order_items' => null,      // Uses: jnt_order_items
         'order_parcels' => null,    // Uses: jnt_order_parcels
         'tracking_events' => null,  // Uses: jnt_tracking_events
-        'webhook_calls' => null,    // Uses: webhook_calls
     ],
 ],
 ```
+
+The shared `webhook_calls` table is owned by Commerce Support. J&T extends it when webhooks are enabled; its name is not configurable by J&T.
 
 All database JSON columns use PostgreSQL JSONB.
 

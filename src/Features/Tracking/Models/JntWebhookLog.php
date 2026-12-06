@@ -116,9 +116,7 @@ final class JntWebhookLog extends Model
 
     public function getTable(): string
     {
-        $tables = config('jnt.database.tables', []);
-
-        return $tables['webhook_calls'] ?? 'webhook_calls';
+        return 'webhook_calls';
     }
 
     /**

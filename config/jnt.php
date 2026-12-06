@@ -9,7 +9,6 @@ $tables = [
     'order_items' => env('JNT_ORDER_ITEMS_TABLE', $tablePrefix . 'order_items'),
     'order_parcels' => env('JNT_ORDER_PARCELS_TABLE', $tablePrefix . 'order_parcels'),
     'tracking_events' => env('JNT_TRACKING_EVENTS_TABLE', $tablePrefix . 'tracking_events'),
-    'webhook_calls' => env('JNT_WEBHOOK_CALLS_TABLE', 'webhook_calls'),
 ];
 
 return [
