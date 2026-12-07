@@ -6,7 +6,7 @@ title: Installation
 
 ## Requirements
 
-- PHP 8.5+
+- PHP 8.6+
 - Laravel 13+
 - Valid J&T Express API credentials
 
