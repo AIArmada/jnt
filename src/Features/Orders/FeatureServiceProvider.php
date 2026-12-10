@@ -20,13 +20,14 @@ use AIArmada\Jnt\Features\Orders\Queries\FindTrackingOrderOwner;
 use AIArmada\Jnt\Features\Orders\Queries\FindWaybillOrder;
 use AIArmada\Jnt\Features\Orders\Queries\FindWebhookOrder;
 use AIArmada\Jnt\Features\Orders\Queries\JntStatsAggregator;
-use AIArmada\Jnt\Platform\FeatureModule as FeatureModuleContract;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(SyncStoredTracking::class, SyncStoredOrderTracking::class);
         $app->bind(ReadWebhookOrder::class, FindWebhookOrder::class);
         $app->bind(ReadTrackingOrderOwner::class, FindTrackingOrderOwner::class);
@@ -36,6 +37,4 @@ final class FeatureModule implements FeatureModuleContract
         $app->bind(ReadWaybillOrder::class, FindWaybillOrder::class);
         $app->bind(UpdateTrackingSnapshot::class, WriteTrackingSnapshot::class);
     }
-
-    public function boot(Application $app): void {}
 }

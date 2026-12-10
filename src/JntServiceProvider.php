@@ -33,9 +33,6 @@ use AIArmada\Jnt\Features\Tracking\EntryPoints\Webhooks\JntWebhookProfile;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Webhooks\JntWebhookResponse;
 use AIArmada\Jnt\Features\Tracking\Support\JntStatusMapper;
 use AIArmada\Jnt\Features\Tracking\Support\WebhookService;
-use AIArmada\Jnt\Platform\ExtensionRegistry;
-use AIArmada\Jnt\Platform\FeatureCatalog;
-use AIArmada\Jnt\Platform\FeatureModule;
 use AIArmada\Jnt\Services\JntExpressService;
 use AIArmada\Jnt\Support\StatusMappingStrategyRegistry;
 use AIArmada\Shipping\ShippingManager;
@@ -81,16 +78,9 @@ class JntServiceProvider extends PackageServiceProvider
      */
     public function registeringPackage(): void
     {
-        $catalog = FeatureCatalog::load(dirname(__DIR__), __NAMESPACE__);
-        $this->app->singleton(ExtensionRegistry::class, fn (Application $app): ExtensionRegistry => new ExtensionRegistry($app, $catalog['extensions']));
-
-        foreach (array_keys($catalog['features']) as $name) {
-            $module = $this->app->make(__NAMESPACE__ . '\\Features\\' . $name . '\\FeatureModule');
-
-            if ($module instanceof FeatureModule) {
-                $module->register($this->app);
-            }
-        }
+        $this->app->register(Features\Orders\FeatureServiceProvider::class);
+        $this->app->register(Features\Tracking\FeatureServiceProvider::class);
+        $this->app->register(Features\Waybills\FeatureServiceProvider::class);
 
         $this->configureSpatieWebhookClient();
         $this->registerSpatieWebhookClient();
@@ -116,14 +106,6 @@ class JntServiceProvider extends PackageServiceProvider
      */
     public function bootingPackage(): void
     {
-        foreach (array_keys(FeatureCatalog::load(dirname(__DIR__), __NAMESPACE__)['features']) as $name) {
-            $module = $this->app->make(__NAMESPACE__ . '\\Features\\' . $name . '\\FeatureModule');
-
-            if ($module instanceof FeatureModule) {
-                $module->boot($this->app);
-            }
-        }
-
         $this->loadRoutesFrom(__DIR__ . '/Features/Tracking/EntryPoints/Routes/webhooks.php');
         $this->loadRoutesFrom(__DIR__ . '/Features/Waybills/EntryPoints/Routes/web.php');
         $this->assertOwnerResolverConfigured();

@@ -12,18 +12,17 @@ use AIArmada\Jnt\Features\Tracking\Persistence\OrderTrackingCleanup;
 use AIArmada\Jnt\Features\Tracking\Persistence\TrackingEventWriter;
 use AIArmada\Jnt\Features\Tracking\Persistence\TrackingPollCacheStore;
 use AIArmada\Jnt\Features\Tracking\Queries\LatestTrackingScan;
-use AIArmada\Jnt\Platform\FeatureModule as FeatureModuleContract;
-use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\ServiceProvider;
 
-final class FeatureModule implements FeatureModuleContract
+final class FeatureServiceProvider extends ServiceProvider
 {
-    public function register(Application $app): void
+    public function register(): void
     {
+        $app = $this->app;
+
         $app->bind(StoreTrackingEvents::class, TrackingEventWriter::class);
         $app->bind(ReadLatestTrackingScan::class, LatestTrackingScan::class);
         $app->bind(DeleteOrderTracking::class, OrderTrackingCleanup::class);
         $app->bind(TrackingPollCache::class, TrackingPollCacheStore::class);
     }
-
-    public function boot(Application $app): void {}
 }
