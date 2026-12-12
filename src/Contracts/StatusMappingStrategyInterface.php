@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace AIArmada\Jnt\Contracts;
 
 use AIArmada\Jnt\Data\TrackingStatus;
-use AIArmada\Shipping\Data\TrackingStatus as NormalizedTrackingStatus;
 
 /**
  * Strategy interface for mapping carrier-specific tracking codes
@@ -20,11 +19,6 @@ interface StatusMappingStrategyInterface
      * Get the carrier code this strategy handles.
      */
     public function getCarrierCode(): string;
-
-    /**
-     * Map a carrier-specific event code to the normalized shipping status.
-     */
-    public function map(string $carrierEventCode): NormalizedTrackingStatus;
 
     /**
      * Map carrier-specific tracking status to the package's TrackingStatus enum.

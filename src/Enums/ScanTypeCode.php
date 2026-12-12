@@ -127,10 +127,10 @@ enum ScanTypeCode: string
     public function getCategory(): string
     {
         return match (true) {
-            $this->value >= '400' && $this->value <= '405' => 'Cargo/Customs',
-            $this->value >= '10' && $this->value <= '100' => 'Normal Flow',
-            $this->value >= '110' && $this->value <= '173' => 'Problems/Returns',
-            $this->value >= '200' && $this->value <= '306' => 'Terminal States',
+            in_array($this, [self::PICKED_UP_FROM_CARGO, self::CUSTOMS_CLEARANCE_IN_PROCESS, self::CUSTOMS_CLEARANCE, self::DELIVERED_TO_HUB, self::PACKAGE_INBOUND, self::CENTER_INBOUND], true) => 'Cargo/Customs',
+            in_array($this, [self::PARCEL_PICKUP, self::OUTBOUND_SCAN, self::ARRIVAL, self::DELIVERY_SCAN, self::PARCEL_SIGNED], true) => 'Normal Flow',
+            in_array($this, [self::PROBLEMATIC_SCANNING, self::RETURN_SCAN, self::RETURN_SIGN], true) => 'Problems/Returns',
+            in_array($this, [self::COLLECTED, self::DAMAGE_PARCEL, self::LOST_PARCEL, self::DISPOSE_PARCEL, self::REJECT_PARCEL, self::CUSTOMS_CONFISCATED, self::EXCEED_LIFE_CYCLE, self::CROSSBORDER_DISPOSE, self::COLLECTED_ALT], true) => 'Terminal States',
             default => 'Unknown',
         };
     }

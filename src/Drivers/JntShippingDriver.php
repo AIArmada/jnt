@@ -39,6 +39,10 @@ use Throwable;
  *
  * Integrates J&T Express with the unified shipping abstraction layer.
  */
+if (! \interface_exists(ShippingDriverInterface::class)) {
+    return;
+}
+
 class JntShippingDriver implements ShippingDriverInterface
 {
     public function __construct(
@@ -244,7 +248,7 @@ class JntShippingDriver implements ShippingDriverInterface
     {
         $response = $this->trackingService->track(trackingNumber: $trackingNumber);
 
-        $events = collect($response['events'] ?? [])
+        $events = collect($response['events'])
             ->map(function (array $event) {
                 /** @var JntTrackingStatus $jntStatus */
                 $jntStatus = $event['status'];

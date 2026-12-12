@@ -679,7 +679,6 @@ class JntExpressService
         $type = $orderId !== null ? 'orderId' : 'trackingNumber';
 
         try {
-            /** @var JntExpressService $service */
             $service ??= app(self::class);
             $tracking = $service->trackParcel(orderId: $orderId, trackingNumber: $trackingNumber);
 
@@ -707,7 +706,6 @@ class JntExpressService
     private static function executePrintTask(string $orderId, ?string $templateName, ?self $service = null): array
     {
         try {
-            /** @var JntExpressService $service */
             $service ??= app(self::class);
             $data = $service->printOrder($orderId, null, $templateName);
 

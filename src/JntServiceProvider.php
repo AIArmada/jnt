@@ -9,11 +9,11 @@ use AIArmada\CommerceSupport\Contracts\OwnerResolverInterface;
 use AIArmada\CommerceSupport\Support\NullOwnerResolver;
 use AIArmada\CommerceSupport\Support\OwnerScopeConfigFactory;
 use AIArmada\Jnt\Contracts\CarrierTransportFactory;
-use AIArmada\Jnt\Contracts\StatusMappingStrategyInterface;
 use AIArmada\Jnt\Contracts\TrackingReader;
 use AIArmada\Jnt\Contracts\WaybillWriter;
 use AIArmada\Jnt\Drivers\HttpCarrierTransportFactory;
 use AIArmada\Jnt\Drivers\JntShippingDriver;
+use AIArmada\Jnt\Drivers\JntShippingStatusMapper;
 use AIArmada\Jnt\Drivers\LocalWaybillWriter;
 use AIArmada\Jnt\EntryPoints\Cart\JntShippingCalculator;
 use AIArmada\Jnt\EntryPoints\Commands\Health\HealthCheckCommand;
@@ -23,18 +23,14 @@ use AIArmada\Jnt\EntryPoints\Commands\Orders\OrderPrintCommand;
 use AIArmada\Jnt\EntryPoints\Commands\Tracking\OrderTrackCommand;
 use AIArmada\Jnt\Events\JntOrderStatusChanged;
 use AIArmada\Jnt\Features\Notifications\EntryPoints\Listeners\SendShipmentNotifications;
-use AIArmada\Jnt\Features\Tracking\Actions\JntTrackingService;
-use AIArmada\Jnt\Features\Tracking\Api\ReadTrackingStatus;
 use AIArmada\Jnt\Features\Tracking\Api\TrackingPollCache;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Commands\WebhookTestCommand;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Jobs\ProcessJntWebhook;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Webhooks\JntSpatieSignatureValidator;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Webhooks\JntWebhookProfile;
 use AIArmada\Jnt\Features\Tracking\EntryPoints\Webhooks\JntWebhookResponse;
-use AIArmada\Jnt\Features\Tracking\Support\JntStatusMapper;
-use AIArmada\Jnt\Features\Tracking\Support\WebhookService;
 use AIArmada\Jnt\Services\JntExpressService;
-use AIArmada\Jnt\Support\StatusMappingStrategyRegistry;
+use AIArmada\Shipping\Contracts\StatusMapperInterface;
 use AIArmada\Shipping\ShippingManager;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
@@ -212,29 +208,6 @@ class JntServiceProvider extends PackageServiceProvider
 
         $this->app->alias(JntExpressService::class, 'jnt-express');
 
-        $this->app->bind(WebhookService::class, fn (Application $app): WebhookService => new WebhookService(
-            privateKey: $app->make('config')->get('jnt.private_key'),
-        ));
-
-        $this->app->singleton(JntStatusMapper::class, fn (): JntStatusMapper => new JntStatusMapper);
-        $this->app->alias(JntStatusMapper::class, 'jnt.status-mapper');
-        $this->app->bind(StatusMappingStrategyInterface::class, fn (Application $app): StatusMappingStrategyInterface => $app->make(JntStatusMapper::class));
-
-        $this->app->singleton(StatusMappingStrategyRegistry::class, function (): StatusMappingStrategyRegistry {
-            $registry = new StatusMappingStrategyRegistry;
-
-            $registry->register(app(JntStatusMapper::class));
-
-            return $registry;
-        });
-
-        $this->app->bind(JntTrackingService::class, fn (Application $app): JntTrackingService => new JntTrackingService(
-            expressService: $app->make(JntExpressService::class),
-            statusMapper: $app->make(JntStatusMapper::class),
-        ));
-        $this->app->alias(JntTrackingService::class, 'jnt.tracking');
-        $this->app->bind(ReadTrackingStatus::class, fn (Application $app): ReadTrackingStatus => $app->make(JntTrackingService::class));
-        $this->app->bind(TrackingReader::class, fn (Application $app): TrackingReader => $app->make(JntTrackingService::class));
         $this->app->bind(WaybillWriter::class, LocalWaybillWriter::class);
     }
 
@@ -243,7 +216,7 @@ class JntServiceProvider extends PackageServiceProvider
      */
     protected function registerOptionalIntegrations(): void
     {
-        if (class_exists('AIArmada\\Cart\\CartManager')) {
+        if (\class_exists('AIArmada\\Cart\\CartManager')) {
             $this->app->singleton(
                 JntShippingCalculator::class,
                 fn (): JntShippingCalculator => new JntShippingCalculator
@@ -251,7 +224,11 @@ class JntServiceProvider extends PackageServiceProvider
 
         }
 
-        if (class_exists(ShippingManager::class)) {
+        if (\interface_exists(StatusMapperInterface::class)) {
+            $this->app->singleton(JntShippingStatusMapper::class);
+        }
+
+        if (\class_exists(ShippingManager::class)) {
             $this->app->bind(
                 JntShippingDriver::class,
                 fn (Application $app): JntShippingDriver => new JntShippingDriver(
@@ -264,11 +241,11 @@ class JntServiceProvider extends PackageServiceProvider
 
     protected function registerCartConditionProvider(): void
     {
-        if (! class_exists(ConditionProviderRegistry::class)) {
+        if (! \class_exists(ConditionProviderRegistry::class)) {
             return;
         }
 
-        if (! class_exists('AIArmada\\Cart\\CartManager')) {
+        if (! \class_exists('AIArmada\\Cart\\CartManager')) {
             return;
         }
 
@@ -281,7 +258,7 @@ class JntServiceProvider extends PackageServiceProvider
      */
     protected function registerShippingDriver(): void
     {
-        if (! class_exists(ShippingManager::class)) {
+        if (! \class_exists(ShippingManager::class)) {
             return;
         }
 

@@ -345,13 +345,12 @@ Tracking order: ORDER-2024-001
 
 ## Integration with Shipping Package
 
-The package implements `StatusMapperInterface` for unified tracking:
+When Shipping is installed, `JntShippingStatusMapper` implements `StatusMapperInterface` for unified tracking. The core J&T mapper and tracking service do not require Shipping.
 
 ```php
-use AIArmada\Shipping\Contracts\StatusMapperInterface;
-use AIArmada\Jnt\Features\Tracking\Support\JntStatusMapper;
+use AIArmada\Jnt\Drivers\JntShippingStatusMapper;
 
-$mapper = app(JntStatusMapper::class);
+$mapper = app(JntShippingStatusMapper::class);
 
 // Maps to shipping package's normalized status
 $normalizedStatus = $mapper->map('100'); // Returns NormalizedTrackingStatus::SignedFor
@@ -368,22 +367,12 @@ Each carrier defines a strategy implementing `StatusMappingStrategyInterface`:
 ```php
 use AIArmada\Jnt\Contracts\StatusMappingStrategyInterface;
 use AIArmada\Jnt\Data\TrackingStatus;
-use AIArmada\Shipping\Data\TrackingStatus as NormalizedTrackingStatus;
 
 class MyCarrierStrategy implements StatusMappingStrategyInterface
 {
     public function getCarrierCode(): string
     {
         return 'my-carrier';
-    }
-
-    public function map(string $carrierEventCode): NormalizedTrackingStatus
-    {
-        return match ($carrierEventCode) {
-            'DELIVERED' => NormalizedTrackingStatus::SignedFor,
-            'PICKUP' => NormalizedTrackingStatus::PickedUp,
-            default => NormalizedTrackingStatus::InTransit,
-        };
     }
 
     public function resolve(?string $scanTypeCode = null, ?string $statusDescription = null): TrackingStatus
@@ -409,7 +398,7 @@ $registry->register(new MyCarrierStrategy());
 
 // Resolve a strategy by carrier code
 $strategy = $registry->get('my-carrier');
-$status = $strategy->map('DELIVERED');
+$status = $strategy->resolve(statusDescription: 'DELIVERED');
 
 // Check if a carrier has a registered strategy
 if ($registry->has('my-carrier')) {
@@ -422,7 +411,7 @@ $strategies = $registry->all();
 
 ### JntStatusMapper as Strategy
 
-`JntStatusMapper` implements both `StatusMapperInterface` (shipping abstraction) and `StatusMappingStrategyInterface` (strategy pattern), registering itself with carrier code `jnt`:
+`JntStatusMapper` implements the J&T-only `StatusMappingStrategyInterface` and is registered with carrier code `jnt`:
 
 ```php
 use AIArmada\Jnt\Features\Tracking\Support\JntStatusMapper;
@@ -432,8 +421,5 @@ $mapper = app(JntStatusMapper::class);
 echo $mapper->getCarrierCode(); // 'jnt'
 
 // Via the strategy interface
-$status = $mapper->map('100'); // NormalizedTrackingStatus::SignedFor
-
-// Via the package's own resolution
 $status = $mapper->resolve('100', 'Parcel Signed'); // TrackingStatus::Delivered
 ```

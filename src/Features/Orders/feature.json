@@ -7,6 +7,8 @@
         "table:jnt_order_parcels"
     ],
     "exports": [
-        "FeatureServiceProvider.php"
+        "FeatureServiceProvider.php",
+        "Models/JntOrder.php",
+        "Models/JntOrderItem.php"
     ]
 }

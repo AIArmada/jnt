@@ -159,8 +159,8 @@ class JntClient implements CarrierTransport
     }
 
     /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
      */
     protected function maskSensitiveData(array $data): array
     {
@@ -168,8 +168,8 @@ class JntClient implements CarrierTransport
     }
 
     /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @param  array<array-key, mixed>  $data
+     * @return array<array-key, mixed>
      */
     protected function maskSensitiveDataRecursive(array $data): array
     {

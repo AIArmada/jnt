@@ -2,5 +2,7 @@
     "schema": 1,
     "name": "Notifications",
     "owns": [],
-    "exports": []
+    "exports": [
+        "EntryPoints/Listeners/SendShipmentNotifications.php"
+    ]
 }
