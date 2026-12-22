@@ -363,7 +363,7 @@ final class ProcessTrackingWebhook
             $description = $this->nullableString($detail['desc'] ?? null);
 
             $rows[] = [
-                'id' => (string) Str::orderedUuid(),
+                'id' => (string) Str::uuid7(),
                 'event_hash' => TrackingEventHash::forIdentity(
                     orderId: (string) $shipment->id,
                     trackingNumber: $billcode,
@@ -410,7 +410,7 @@ final class ProcessTrackingWebhook
                 'signature_picture_url' => $this->nullableString($detail['sigPicUrl'] ?? null),
                 'sign_url' => $this->nullableString($detail['signUrl'] ?? null),
                 'electronic_signature_pic_url' => $this->nullableString($detail['electronicSignaturePicUrl'] ?? null),
-                'payload' => json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'payload' => json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 'owner_type' => $shipment->ownerType,
                 'owner_id' => $shipment->ownerId,
                 'created_at' => CarbonImmutable::now()->format('Y-m-d H:i:s'),

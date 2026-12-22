@@ -242,7 +242,7 @@ class SyncOrderTracking
             }
 
             $rows[] = [
-                'id' => (string) Str::orderedUuid(),
+                'id' => (string) Str::uuid7(),
                 'event_hash' => TrackingEventHash::forIdentity(
                     orderId: (string) $order->id,
                     trackingNumber: $trackingNumber,
@@ -289,7 +289,7 @@ class SyncOrderTracking
                 'signature_picture_url' => $detail->signaturePictureUrl,
                 'sign_url' => $detail->signUrl,
                 'electronic_signature_pic_url' => $detail->electronicSignaturePicUrl,
-                'payload' => json_encode($detail->toApiArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                'payload' => json_encode($detail->toApiArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
                 'owner_type' => $order->owner_type,
                 'owner_id' => $order->owner_id,
                 'created_at' => CarbonImmutable::now()->format('Y-m-d H:i:s'),
